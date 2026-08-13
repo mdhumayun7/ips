@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "ALLOW": 616118,
+    "ALERT": 26056,
+    "BLOCK": 95082,
+    "UNCERTAIN": 12138
+  },
+  "fractions": {
+    "ALLOW": 0.8221549678807143,
+    "ALERT": 0.034769427030373876,
+    "BLOCK": 0.12687851784241666,
+    "UNCERTAIN": 0.016197087246495167
+  },
+  "review_load_fraction": 0.016197087246495167,
+  "block_threshold": 0.9,
+  "allow_threshold": 0.38,
+  "attack_flows_blocked_or_alerted": 0.9461156610657856,
+  "benign_flows_blocked_or_alerted": 0.00048578359145278247,
+  "attack_flows_sent_to_review": 0.05373557368577648,
+  "attack_flows_allowed_through": 0.0001487652484379649,
+  "model": "ensemble"
+}

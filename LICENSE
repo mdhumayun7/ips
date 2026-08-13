@@ -1,0 +1,70 @@
+IPS-ML / ShieldNet — Academic Use with Attribution License
+
+Copyright (c) 2026 Md Humayun
+M.Tech, Computer Science & Engineering (Information Security and Privacy)
+Sardar Vallabhbhai National Institute of Technology, Surat, India
+
+-------------------------------------------------------------------------------
+
+This project — including its architecture, source code, machine-learning
+pipeline, evaluation framework, figures, documentation and research findings —
+is the original work of the copyright holder and was produced as an M.Tech
+dissertation.
+
+PERMITTED
+
+  * Personal study and private use.
+  * Academic and research use, including in coursework, theses and
+    publications, provided the attribution requirement below is met.
+  * Reference in presentations, reports and teaching material, with
+    attribution.
+  * Modification for the purposes above.
+
+REQUIRED — ATTRIBUTION
+
+  Any use that reproduces, adapts, or builds upon this work must cite it:
+
+      Md Humayun, "IPS-ML: An Intelligent Intrusion Prevention System using
+      Ensemble Machine Learning with Explainable AI", M.Tech dissertation,
+      Sardar Vallabhbhai National Institute of Technology, Surat, 2026.
+      https://github.com/mdhumayun7/ips
+
+PROHIBITED
+
+  * Commercial use of any kind without the prior written consent of the
+    copyright holder.
+  * Submission of this work, in whole or in part, as another person's own
+    academic work.
+  * Redistribution with the attribution or copyright notice removed.
+
+-------------------------------------------------------------------------------
+
+THIRD-PARTY MATERIAL
+
+This repository does not contain the CICIDS2017 dataset. That dataset is the
+property of the Canadian Institute for Cybersecurity, University of New
+Brunswick, and is subject to its own terms of use:
+https://www.unb.ca/cic/datasets/ids-2017.html
+
+Software dependencies (scikit-learn, XGBoost, SHAP, imbalanced-learn, numpy,
+pandas, matplotlib and others) remain under their respective licenses.
+
+-------------------------------------------------------------------------------
+
+DISCLAIMER AND INTENDED USE
+
+This project was built strictly for academic and research purposes, using
+publicly available benchmark data. It does not endorse, support or facilitate
+unauthorised access to any computer system or network.
+
+The enforcement component is a simulation: it constructs firewall rules as
+strings and never executes them. Anyone adapting this work for a live network
+does so entirely at their own risk and is responsible for the consequences of
+automated traffic blocking.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,28 @@
+# Normalise text files, keep binaries intact.
+* text=auto eol=lf
+
+*.py    text
+*.md    text
+*.json  text
+*.jsonl text
+*.csv   text
+*.js    text
+*.html  text
+*.cff   text
+*.txt   text
+*.ipynb text
+
+*.png   binary
+*.jpg   binary
+*.mp4   binary
+*.pdf   binary
+*.docx  binary
+*.pptx  binary
+*.pkl   binary
+*.npy   binary
+
+# Keep generated/vendored files out of language statistics and diffs.
+docs/build_report.js    linguist-generated=true
+docs/build_handbook.js  linguist-generated=true
+docs/presentation/build_deck.js linguist-generated=true
+reports/IPS_ML_Interactive_Demo.html linguist-generated=true

@@ -1,0 +1,17 @@
+{
+  "flows_shown": 216,
+  "actions": {
+    "ALLOW": 118,
+    "ALERT": 20,
+    "BLOCK": 72,
+    "UNCERTAIN": 6
+  },
+  "attacks_shown": 97,
+  "attacks_stopped": 92,
+  "attacks_missed": 0,
+  "benign_shown": 119,
+  "benign_disrupted": 0,
+  "sent_to_review": 6,
+  "allow_threshold": 0.38,
+  "block_threshold": 0.9
+}

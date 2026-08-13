@@ -1,0 +1,53 @@
+# ============================================================================
+#  IPS-ML (ShieldNet) — Python dependencies
+#  Target: Python 3.10.x   (3.9–3.11 supported; avoid 3.13 for now)
+#
+#  NOTE ON PINS: the Master Charter v2.0.0 pinned exact 2023-era versions.
+#  Those pins are kept as the LOWER BOUND (they are the known-good baseline
+#  the charter was written against), but upper bounds are left open so the
+#  environment installs cleanly today. If you ever need bit-exact
+#  reproducibility for the paper, run `pip freeze > requirements.lock.txt`
+#  after your final training run and cite THAT file in the report.
+# ============================================================================
+
+# ── Core Data Science ───────────────────────────────────────────────────────
+numpy>=1.24.3,<3.0
+pandas>=2.0.3
+scipy>=1.11.1
+
+# ── Machine Learning ────────────────────────────────────────────────────────
+scikit-learn>=1.3.0
+xgboost>=1.7.6
+imbalanced-learn>=0.11.0      # SMOTE, ADASYN, SMOTETomek
+lightgbm>=4.0.0               # optional comparison model
+
+# ── Deep Learning (OPTIONAL — Module 5F) ────────────────────────────────────
+# Uncomment only when you reach Phase 8. sklearn's MLPClassifier is enough
+# for the baseline DNN and avoids a 500 MB dependency.
+# tensorflow>=2.13.0
+
+# ── Explainability (Module 11A) ─────────────────────────────────────────────
+shap>=0.42.1
+lime>=0.2.0.1
+
+# ── Visualization (Module 9) ────────────────────────────────────────────────
+matplotlib>=3.7.2
+seaborn>=0.12.2
+plotly>=5.15.0
+
+# ── Utilities ───────────────────────────────────────────────────────────────
+joblib>=1.3.1                 # model serialization
+tqdm>=4.65.0                  # progress bars
+python-dotenv>=1.0.0          # .env management
+pydantic>=2.1.1               # typed configuration
+pydantic-settings>=2.0.0      # BaseSettings moved here in pydantic v2
+loguru>=0.7.0                 # structured logging
+pyarrow>=12.0.0               # fast parquet I/O for processed data
+
+# ── Testing ─────────────────────────────────────────────────────────────────
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# ── Notebook ────────────────────────────────────────────────────────────────
+jupyter>=1.0.0
+ipykernel>=6.25.0

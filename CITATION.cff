@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "IPS-ML / ShieldNet: An Intelligent Intrusion Prevention System using Ensemble Machine Learning with Explainable AI"
+message: "If you use this software or its results, please cite it as below."
+type: software
+authors:
+  - family-names: Humayun
+    given-names: Md
+    affiliation: "Sardar Vallabhbhai National Institute of Technology, Surat"
+repository-code: "https://github.com/mdhumayun7/ips"
+abstract: >-
+  An end-to-end intrusion prevention system built on ensemble machine learning
+  with explainability integrated into the enforcement path, developed and
+  evaluated on the CICIDS2017 benchmark. A soft-voting ensemble of Random
+  Forest, XGBoost and Logistic Regression reaches a macro-averaged F1 of 0.8814
+  with a false alarm rate of 0.00135 on 749,394 held-out flows. A
+  confidence-aware action policy with three outcomes — allow, uncertain and
+  block — reduces missed attacks to 0.0149 % and benign-traffic disruption to
+  0.0486 % at a review cost of 1.62 % of traffic. Per-flow inference latency is
+  0.432 ms median and 0.886 ms at the 99th percentile.
+keywords:
+  - intrusion prevention system
+  - network intrusion detection
+  - ensemble learning
+  - XGBoost
+  - class imbalance
+  - explainable AI
+  - SHAP
+  - CICIDS2017
+  - false alarm rate
+license-url: "https://github.com/mdhumayun7/ips/blob/main/LICENSE"
+version: "1.0.0"
+date-released: "2026-08-13"
