@@ -1,0 +1,221 @@
+\documentclass[conference]{IEEEtran}
+% Double-blind submission version: no author names, affiliations, acknowledgements,
+% repository URLs or self-identifying citations. Restore the camera-ready block at the end.
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\input{../tables/numbers.tex}
+\newcommand{\sn}{\textsc{ShieldNet}}
+
+\begin{document}
+\title{Outside the Random Split: False-Alarm-Controlled Intrusion Prevention\\ for Unseen Attack Families and Drifting Traffic}
+\author{\IEEEauthorblockN{Anonymous Author(s)}\IEEEauthorblockA{Submission under double-blind review}}
+\maketitle
+
+\begin{abstract}
+Flow-based intrusion detectors routinely report macro-F1 above 0.99 on CIC-IDS2017, yet an intrusion \emph{prevention} system must act on traffic it was not trained on and must keep wrongful blocking below an explicit budget. We re-evaluate eleven detectors under three protocols with \Nnseeds{} seeds each, all at a fixed 1\% benign false-alarm budget: the usual random split, leave-one-attack-family-out (zero-day), and a day-level temporal split. An automated twelve-point audit reproduces the saturated random-split result (binary macro-F1 \NRxgbFone{}), finds 718 identical flow vectors carrying both benign and attack labels, and exposes a diverging LightGBM configuration that silently produced a 15-class macro-F1 of 0.10. With the family held out, XGBoost detects \NLxgbmean{} of its flows on average. \sn{} fuses a supervised score with a benign-only $k$-means density score in quantile space through recalibrated conformal p-values, and drives a two-level BLOCK/ALERT policy with separate false-block and false-alarm guarantees. The density branch significantly improves weaker supervised branches (XGBoost \NLxgbmean{}$\to$\NLsnmean{}, Holm $p=\NsigSNvsXGBoostp{}$; random forest \NLrfmean{}$\to$\NLsnrfmean{}, $p=\NsigSNRFvsRandomForestp{}$) but not a well-regularised LightGBM (\NLlgbmean{}$\to$\NLsnlgbmean{}, n.s.). Under day-level drift the guarantee fails (realised false-alarm rate \NTsnfar{}), and rolling recalibration restores it but reverses the density branch's benefit. A drift gate that disables the density branch when its own false-alarm rate on recent benign traffic doubles keeps the zero-day gain under stationarity and recovers supervised-level detection under drift (\NgatDRFk{} vs.\ \NrolsDRFk{} ungated). Unseen PortScan and Bot remain largely undetected at flow level.
+\end{abstract}
+
+\begin{IEEEkeywords}
+intrusion prevention, conformal prediction, false-alarm control, zero-day detection, concept drift, CIC-IDS2017
+\end{IEEEkeywords}
+
+\section{Introduction}
+Machine-learning network intrusion detection has been called a ``closed-world'' problem posed in an open world~\cite{sommer2010outside}, and its standard benchmarks share well-documented pitfalls~\cite{arp2022dos,flood2024smells}. On CIC-IDS2017~\cite{sharafaldin2018cicids}, still the most used flow benchmark, labelling and capture errors are documented~\cite{engelen2021troubleshooting,lanvin2022errors,liu2022error}, and tree ensembles reach near-perfect scores on random splits. Recent controlled studies show that this performance does not carry over to attack families absent from training~\cite{zaro2026robustness} or to leakage-free temporal evaluation~\cite{moczkodan2026transformers}.
+
+Detection without prevention still leaves an analyst in the loop. An intrusion \emph{prevention} system (IPS) blocks traffic, so a false positive becomes a service outage for a legitimate user. The operational requirement is therefore a bounded false-alarm (and false-block) rate rather than a high F1 score, and that bound must hold on traffic the model has never seen. Conformal prediction gives such bounds under exchangeability~\cite{vovk2005algorithmic,bates2023outliers}. It has recently been applied to intrusion detection with autoencoders~\cite{rheey2026oran}, to drift monitoring~\cite{barrett2026firce,jordaney2017transcend}, and, closest to this work, to fusing a supervised and an autoencoder detector for unseen attacks~\cite{hadi2026cofids}. Two questions are still open in this line of work: whether the false-alarm guarantee survives realistic temporal drift (stated as untested future work in~\cite{hadi2026cofids}), and how such a guarantee should drive graded prevention actions rather than alerts alone.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \emph{A three-protocol, audited re-evaluation} of an ML IPS on CIC-IDS2017 (random, leave-one-family-out, day-level temporal) with \Nnseeds{} seeds, eleven detectors and a fixed 1\% false-alarm operating point. A scripted audit of data, splits and results (Table~\ref{tab:audit}) found label conflicts and a diverging baseline, both of which would otherwise have entered the comparison (\S\ref{sec:audit}).
+\item \emph{When benign-density fusion helps.} A CPU-only density branch ($k$-means in quantile-normalised space) significantly improves zero-day detection for XGBoost and random forest but not for a well-regularised LightGBM. Branch attribution shows the density branch carries two-thirds of unseen brute-force detections and half of all false alarms (\S\ref{sec:results}).
+\item \emph{Two-level conformal risk control for prevention}: BLOCK and ALERT thresholds with separate benign error budgets $\beta \le \alpha$, each with a finite-sample guarantee (Proposition~\ref{prop:far}), and only alerting, never blocking, on density-only evidence.
+\item \emph{The guarantee under drift}: day-level drift inflates realised false alarms up to $7\times$. One-shot recalibration does not repair the fused detector, rolling recalibration does, and once false alarms are controlled the density branch \emph{hurts} detection (\S\ref{sec:drift}).
+\item \emph{Drift-gated fusion}: a per-chunk test on the density branch's own false-alarm rate over recent verified-benign flows. It never fires under exchangeable traffic, so the zero-day gain is kept, and under drift it restores supervised-level detection at the same budget (\S\ref{sec:drift}).
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+\textbf{Dataset validity.} CIC-IDS2017 contains mislabelled and mis-captured flows~\cite{engelen2021troubleshooting,lanvin2022errors}; corrected re-extractions exist~\cite{liu2022error,pekar2024integrity}. Flood et al.~\cite{flood2024smells} show that design smells in benchmark NIDS datasets let classifiers exploit artefacts. Newer benchmarks target realism and drift: MAWIFlow~\cite{schraven2025mawiflow} uses real backbone traffic, and CICIoT2023~\cite{neto2023ciciot} covers IoT attacks. Cross-dataset generalisation remains poor~\cite{cantone2024crossdataset}.
+
+\textbf{Models.} Gradient-boosted trees~\cite{chen2016xgboost,ke2017lightgbm} remain strong on flow features. Tabular foundation models (TabPFN, TabICL) were reported to set new results on IoT IDS data in 2025~\cite{garcia2025tabpfn}. Transformer and self-supervised approaches~\cite{koukoulis2025contrastive,furst2026netvad} target cross-domain transfer. Under temporal, leakage-free evaluation, however, a class-balanced random forest was more robust than Transformer and LSTM sequence models~\cite{moczkodan2026transformers}. Benign-only anomaly detectors such as Kitsune~\cite{mirsky2018kitsune} and Isolation Forest~\cite{liu2008isolation} target unseen attacks but have high false-alarm rates.
+
+\textbf{Unseen attacks and calibrated alarms.} Zaro~\cite{zaro2026robustness} measures leave-one-family-out detection on corrected CIC-IDS2017 with five seeds at 1\% FPR and finds that robustness to perturbations overstates zero-day detection. CoFIDS~\cite{hadi2026cofids} fuses supervised and autoencoder p-values with a recalibrated min-$p$ rule. We adopt this rule (Eq.~\ref{eq:T}) and do not claim it as new. We differ in the density branch, the prevention policy, the drift study, and the shortcut analysis. Conformal false-alarm control has also been applied to O-RAN monitoring~\cite{rheey2026oran}. Under drift, conformal coverage needs weighting or adaptation~\cite{barber2023beyond,gibbs2021adaptive}. FIRCE~\cite{barrett2026firce} and CALIBURN~\cite{youssef2026caliburn} use conformal or cost-aware calibration to trigger retraining or alerting. Neither bounds the cost of a blocking action.
+
+\section{Dataset and Benchmark Audit}\label{sec:audit}
+We use the eight MachineLearningCVE CSV files of CIC-IDS2017 (2,830,743 flows). After removing 2,867 rows with non-finite values and 329,896 exact duplicates, 2,497,980 flows with 69 non-constant numeric features remain, covering 14 attack labels that we group into seven families: DoS (Hulk, GoldenEye, slowloris, Slowhttptest), DDoS, PortScan, BruteForce (FTP-/SSH-Patator), Web (brute force, XSS, SQL injection), Bot, and Other (Infiltration 36 flows, Heartbleed 11 flows; never held out).
+
+\textbf{Validity verdict.} As a closed-world benchmark, CIC-IDS2017 is \emph{saturated}: every tree ensemble in Table~\ref{tab:R} lies within one standard deviation of the others, so random-split scores cannot rank methods. It also has documented label errors~\cite{engelen2021troubleshooting,lanvin2022errors}. We therefore use it only under the open-world and temporal protocols below and treat closed-world numbers as a sanity check. Section~\ref{sec:limits} lists the corrected and newer datasets on which the claims still need replication.
+
+\textbf{Scripted audit.} Table~\ref{tab:audit} lists the checks run on the data, splits and logged results before any comparison. Two findings changed the paper. (i) 718 distinct feature vectors (1,436 flows) appear with both a benign and an attack label, mostly PortScan and DoS~Hulk, which confirms flow-level label noise~\cite{engelen2021troubleshooting}. (ii) LightGBM with 127 leaves and learning rate 0.1 diverged on the 15-class task (training accuracy 0.83, test macro-F1 0.10). We replaced it everywhere with a stable class-balanced configuration (63 leaves, learning rate 0.05, minimum leaf Hessian $10^{-2}$), chosen on training accuracy, and re-ran every LightGBM result.
+
+\input{../tables/tab_audit.tex}
+
+\textbf{Protocols.} All protocols fix the operating point at a benign false-alarm budget $\alpha=0.01$ and select thresholds only on benign calibration flows, never on test data.
+\emph{(R) Random}: stratified 70/30 split. Models train on a capped subsample (300k benign plus up to 50k flows per attack class), and 100k held-out training benign flows form the calibration sets $\mathcal{C}_A,\mathcal{C}_B$ (50k each).
+\emph{(L) Leave-one-family-out}: for each of six families, all its flows are removed from training. Detection is measured on the family's test flows, and false alarms on 300k test benign flows.
+\emph{(T) Temporal}: train and calibrate on Monday--Thursday and test on Friday, whose three attack types (Bot, PortScan, DDoS) never occur earlier in the week.
+
+\section{Method}\label{sec:method}
+Let $s_1(x)$ be the attack probability of a gradient-boosted classifier (XGBoost, 200 trees, depth 8) trained on benign and known-attack flows. Let $q(\cdot)$ be a per-feature quantile transform fitted on training benign flows, and $\{\mu_k\}_{k=1}^{K}$ the $K{=}1024$ centroids of mini-batch $k$-means on $q(x)$ for benign $x$. The density score is $s_2(x)=\min_k\|q(x)-\mu_k\|_2$. The quantile transform makes heavy-tailed rate and size features comparable without manual scaling choices.
+
+\textbf{Conformal p-values.} For branch $i$ and benign calibration set $\mathcal{C}_A$ of size $n_A$,
+\begin{equation}
+p_i(x)=\frac{1+|\{z\in\mathcal{C}_A: s_i(z)\ge s_i(x)\}|}{n_A+1}.
+\end{equation}
+\textbf{Fusion.} Following the min-$p$ rule of~\cite{hadi2026cofids},
+\begin{equation}\label{eq:T}
+T(x)=\max\big(-\log p_1(x),\,-\log p_2(x)\big),
+\end{equation}
+which is not itself a valid p-value under dependence between branches, so we recalibrate it on a disjoint benign set $\mathcal{C}_B$ ($n_B$ flows). For a level $\gamma$, $\tau_\gamma$ is the $\lceil(n_B+1)(1-\gamma)\rceil$-th smallest value of $\{T(z)\}_{z\in\mathcal{C}_B}$.
+
+\textbf{Two-level prevention policy.} With budgets $\beta\le\alpha$ (here $\beta=0.001$, $\alpha=0.01$):
+\begin{equation}
+a(x)=\begin{cases}\textsc{block} & T(x)>\tau_\beta \text{ and } s_1(x)>\hat q_{1-\beta}(s_1;\mathcal{C}_B)\\ \textsc{alert} & T(x)>\tau_\alpha \text{ otherwise}\\ \textsc{allow} & \text{otherwise.}\end{cases}
+\end{equation}
+Requiring the supervised branch for \textsc{block} means that density-only novelty, which is less specific, leads at most to an alert and is never auto-blocked.
+
+\begin{proposition}\label{prop:far}
+If a benign test flow $x$ is exchangeable with $\mathcal{C}_B$ and $\mathcal{C}_A$ is independent of both, then $\Pr[T(x)>\tau_\gamma]\le\gamma$ for any $\gamma$. Hence $\Pr[a(x)=\textsc{block}]\le\beta$ and $\Pr[a(x)\neq\textsc{allow}]\le\alpha$, marginally over $\mathcal{C}_B$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Conditional on $\mathcal{C}_A$, $T$ is a fixed function, so $T(x)$ and $\{T(z)\}_{z\in\mathcal{C}_B}$ are exchangeable. The rank of $T(x)$ among the $n_B+1$ values is therefore (super-)uniform, which gives the standard split-conformal bound~\cite{vovk2005algorithmic,bates2023outliers}. The \textsc{block} event is a subset of $\{T(x)>\tau_\beta\}$. Since $\tau_\beta \ge \tau_\alpha$, every non-\textsc{allow} action implies $T(x)>\tau_\alpha$.
+\end{proof}
+
+\textbf{Calibration refresh.} Proposition~\ref{prop:far} fails when benign traffic drifts. We therefore replace $\mathcal{C}_B$ with the $W$ most recent analyst-verified benign flows. The models and $\mathcal{C}_A$ stay frozen, so the refresh costs one scoring pass and one sort.
+
+\begin{algorithm}[t]
+\caption{\sn{}: fit, calibrate, act}\label{alg:sn}
+\begin{algorithmic}[1]
+\Require labelled training flows $D$; benign calibration flows $\mathcal{C}_A,\mathcal{C}_B$; budgets $\beta\le\alpha$
+\State Fit XGBoost $s_1$ on $D$; fit quantile map $q$ and $k$-means $\{\mu_k\}$ on benign $D$
+\State Store sorted $s_1(\mathcal{C}_A)$, $s_2(\mathcal{C}_A)$
+\State $\mathcal{T}_B\gets\{T(z):z\in\mathcal{C}_B\}$ via Eq.~(\ref{eq:T}); $\tau_\alpha,\tau_\beta\gets$ conformal quantiles of $\mathcal{T}_B$
+\For{each incoming flow $x$}
+  \State compute $p_1,p_2$ by binary search; $T\gets\max(-\log p_1,-\log p_2)$
+  \State \textbf{emit} $a(x)$ by Eq.~(3)
+\EndFor
+\State \textbf{on drift alarm}: $\mathcal{C}_B\gets$ last $W$ verified benign flows; recompute $\tau_\alpha,\tau_\beta$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexity.} Inference costs one XGBoost evaluation (200 root-to-leaf paths), $K{\times}d$ multiply-adds for the nearest centroid ($\approx$71k for $K{=}1024$, $d{=}69$) and two binary searches over $n_A$. Model size and latency are in Table~\ref{tab:eff}.
+
+\section{Experimental Setup}
+\textbf{Baselines.} Random score (sanity); logistic regression and MLP (128-64) on log-scaled features; random forest (100 trees, balanced subsample); LightGBM (300 trees, 63 leaves, lr 0.05, class-balanced); XGBoost (as above); Isolation Forest (200 trees); $k$-means density alone; a supervised-only fusion (XGBoost+LightGBM, same conformal rule); and \sn{} with XGBoost, LightGBM or random forest as the supervised branch, plus a three-way fusion. All thresholds come from benign calibration data at $\alpha=0.01$.
+\textbf{Metrics.} Closed world: macro-F1, AUROC, AUPRC, detection rate (DR) at 1\% FAR. Open world: DR of the held-out family and realised benign FAR. Prevention: false-block and false-alert rates, attack block/alert/miss fractions.
+\textbf{Statistics.} Every result is a mean over \Nnseeds{} seeds (seed changes the split, the subsamples and all model seeds). For the main comparison we report a paired $t$-test with a 95\% CI on the per-seed difference.
+\textbf{Compute.} 2 CPU cores, 8\,GB RAM, no GPU; Python 3.13, scikit-learn 1.9, XGBoost, LightGBM. All hyperparameters are listed in the appendix (Table~\ref{tab:hparams}).
+
+\section{Results}\label{sec:results}
+\input{../tables/tab_protocol_R.tex}
+\textbf{Closed world is saturated.} Table~\ref{tab:R} reproduces the familiar picture: tree ensembles reach binary macro-F1 $\approx$\NRxgbFone{} and DR $\approx$\NRxgbDR{} at 1\% FAR, all within noise of each other. \sn{} does not change this regime and is not designed to. The 15-class macro-F1 (\NRxgbMultiFone{} for XGBoost) is limited by the Web-XSS, SQL-injection and Infiltration classes, which have tens to hundreds of flows and known label noise~\cite{engelen2021troubleshooting}.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{../figures/fig1_architecture.pdf}
+\caption{\sn{}. A supervised and a benign-only density branch are converted to conformal p-values on benign set $\mathcal{C}_A$, fused, and thresholded on a disjoint benign set $\mathcal{C}_B$ into BLOCK/ALERT/ALLOW with separate error budgets $\beta\le\alpha$.}
+\label{fig:arch}
+\end{figure*}
+
+\input{../tables/tab_lofo.tex}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{../figures/fig2_zero_day_gap.pdf}
+\caption{Detection of each attack family when it is absent from training, at a 1\% benign false-alarm budget (mean $\pm$ std over \Nnseeds{} seeds). Dashed line: closed-world XGBoost DR. The supervised and density branches fail on different families, which the fusion exploits.}
+\label{fig:gap}
+\end{figure*}
+\textbf{The zero-day gap.} Removing a family from training lowers XGBoost's mean DR from $\approx$1.0 to \NLxgbmean{} (Table~\ref{tab:lofo}, Fig.~\ref{fig:gap}); a random score gets \NLrndmean{}, as it should. Supervised models still transfer to unseen DoS (\NLxgbDoS{}) and Web attacks (\NLxgbWeb{}). The benign density branch is strongest where they are weakest: DDoS (\NLkmDDoS{} vs.\ \NLxgbDDoS{}) and brute force (\NLkmBruteForce{} vs.\ \NLxgbBruteForce{}). Isolation Forest detects almost nothing (\NLisomean{}), in line with~\cite{zaro2026robustness}. Unlike the corrected release used in~\cite{zaro2026robustness}, random forest is \emph{not} the strongest model on the original data (\NLrfmean{}).
+
+\textbf{When does density fusion help?} Fusion significantly improves XGBoost (\NsigSNvsXGBoostd{}, 95\% CI [\NsigSNvsXGBoostlo{}, \NsigSNvsXGBoosthi{}], Holm $p=\NsigSNvsXGBoostp{}$, \NsigSNvsXGBoostw{}/5 seeds) and random forest (\NsigSNRFvsRandomForestd{}, [\NsigSNRFvsRandomForestlo{}, \NsigSNRFvsRandomForesthi{}], $p=\NsigSNRFvsRandomForestp{}$). It does not significantly improve the stable LightGBM (\NsigSNLGBvsLightGBMd{}, [\NsigSNLGBvsLightGBMlo{}, \NsigSNLGBvsLightGBMhi{}]). LightGBM already transfers better to unseen PortScan (\NLlgbPortScan{}) and brute force (\NLlgbBruteForce{}), and the density branch, which is weak on PortScan, spends part of the shared budget there. \sn{}-LGB is the best detector overall (\NLsnlgbmean{}) but statistically tied with LightGBM. The density branch therefore adds most to supervised models that generalise poorly, and a three-way fusion (\sn{}-3, \NLsnthreemean{}) does not add further. Mean realised FAR of \sn{} is \NLsnfar{} (worst run \NLsnfarmax{}, within the binomial error of calibration and test sampling).
+
+\input{../tables/tab_attribution.tex}
+\textbf{Branch attribution.} For each alarm we record which branch set the fused statistic (Table~\ref{tab:attr}). The density branch carries \NattrTPBF{} of true detections of unseen brute force but only \NattrTPDDoS{} of unseen DDoS, where both branches usually fire together. It is responsible for \NattrFP{} of all false alarms. This attribution is shown to the analyst with every ALERT and motivates the rule that density-only evidence never triggers a BLOCK.
+
+\input{../tables/tab_literature.tex}
+\textbf{Published 2026 results.} Table~\ref{tab:literature} lists published held-out-family results next to ours. The settings differ (corrected vs.\ original release, sampling, families, seeds), so the blocks are not comparable with each other. CoFIDS~\cite{hadi2026cofids} uses the same original release and $\alpha$ and reports 0.393 for its XGBoost baseline and 0.486 after fusion, against our \NLxgbmean{} and \NLsnmean{} on six families and the full data.
+
+\textbf{Negative result.} No detector finds unseen PortScan or Bot traffic at this budget (all $\le$0.15). Both consist of short, low-volume flows that look like benign traffic at the flow level. The MachineLearningCVE release has no source address, so host-level aggregation, the natural fix, cannot be evaluated on these files.
+
+\input{../tables/tab_ablation.tex}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{../figures/fig4_ablation.pdf}
+\caption{Ablation of \sn{} under the zero-day protocol (mean held-out-family DR at 1\% FAR, $\pm$ std over seeds).}
+\label{fig:abl}
+\end{figure}
+\textbf{Ablation.} Table~\ref{tab:ablation} and Fig.~\ref{fig:abl} isolate each design choice. Each branch alone is worse than the fusion. Recalibration and Bonferroni perform about the same, and both stay at the budget. The quantile transform matters, though not where expected: the z-scored density branch is about as good on its own, but the \emph{fused} detector built on it loses unseen DDoS (0.750 vs.\ 0.855) and brute force (0.179 vs.\ 0.415), and its mean drops to \Nablzs{}. $K$ was fixed at 1024 before testing. $K{=}2048$ scores higher in our runs, but we report it only as a sensitivity result because choosing $K$ on held-out families would leak test information. Removing \emph{Destination Port} lowers zero-day DR (\Nablnoport{}). On CIC-IDS2017 the port is partly a capture artefact (fixed victim services) and partly a real signal, so we keep it but report the port-free variant (\NLxgbnpmean{} for XGBoost alone).
+
+\section{Drift and Prevention}\label{sec:drift}
+\input{../tables/tab_temporal.tex}
+\textbf{The guarantee breaks under temporal drift.} Training on Monday--Thursday and testing on Friday (Table~\ref{tab:temporal}) yields realised FAR \NTxgbfar{} for XGBoost and \NTsnfar{} for \sn{}, against a 0.01 target. Friday's benign traffic is not exchangeable with earlier days, so Proposition~\ref{prop:far} does not apply. The density branch, which models benign traffic directly, is the most affected (\NTkmfar{} alone). Prior conformal IDS work evaluates only exchangeable splits~\cite{hadi2026cofids,rheey2026oran}.
+
+\input{../tables/tab_refresh.tex}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{../figures/fig3_far_control.pdf}
+\caption{(a) Under exchangeable splits the realised FAR of the conformal thresholds stays at the budget for every held-out family. (b) Under day-level drift, static thresholds exceed the budget. A one-shot refresh on the first $W$ Friday benign flows does not repair \sn{} because benign traffic shifts again within the day. A rolling refresh does (log scale).}
+\label{fig:far}
+\end{figure*}
+\textbf{Refreshing the calibration.} Table~\ref{tab:refresh} and Fig.~\ref{fig:far}b compare refresh strategies with models frozen. (i) A \emph{one-shot} refresh on the first $W$ benign Friday flows fixes XGBoost (FAR \NonexFARFk{} at $W{=}5$k) but not \sn{} (\NonesFARFk{}): Friday morning and afternoon captures differ, and the density score tracks that shift. (ii) A \emph{rolling} refresh, which thresholds each 10k-flow chunk on the last $W$ verified benign flows, brings both detectors close to the budget (\NrolxFARFk{} and \NrolsFARFk{}). (iii) Once FAR is controlled, \sn{} detects far fewer Friday attacks than XGBoost (\NrolsDRFk{} vs.\ \NrolxDRFk{}; exchangeable reference \NrndsDR{} vs.\ \NrndxDR{}), because under benign drift the density branch spends the budget on unusual but legitimate traffic.
+
+\textbf{Drift-gated fusion.} The fix uses information the rolling refresh already has. For each chunk, the gate measures the density branch's own false-alarm rate on the recent verified-benign window, $D=\frac{1}{W}\sum_{z}\mathbb{1}[p_2(z)\le\alpha]$, with $p_2$ computed against the \emph{training-time} benign set $\mathcal{C}_A$. If $D>\kappa\alpha$ (we fix $\kappa=2$ a priori), the density branch has drifted and the chunk is decided by the supervised branch alone, with its own rolling threshold. Under exchangeable traffic $D\approx\alpha$ by construction. Across all 30 zero-day runs the largest observed $D$ was \NgateDLmax{}, so the gate never fired and every zero-day result above is unchanged. On Friday the gate is open for \NgatOpenFk{}\% of chunks, and gated fusion reaches DR \NgatDRFk{} at FAR \NgatFARFk{} ($W{=}5$k), recovering supervised-level detection (Fig.~\ref{fig:gate}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{../figures/fig5_gating.pdf}
+\caption{Detection at a $\approx$1\% false-alarm rate under stationary benign traffic (zero-day protocol, mean over families) and under drifting benign traffic (Friday, rolling refresh, $W{=}5$k). The gate stays open under stationarity, keeping \sn{}'s gain, and closes under drift, avoiding its loss.}
+\label{fig:gate}
+\end{figure}
+
+Every refresh strategy requires verified-benign flows, which in practice means an analyst audit window or a trusted segment. A label-free refresh with weighted or adaptive conformal inference~\cite{barber2023beyond,gibbs2021adaptive} is future work.
+
+\input{../tables/tab_action.tex}
+\textbf{Prevention policy.} On the closed-world test set the two-level policy blocks \NactBlk{} of attack flows, lets \NactMiss{} through, and wrongly blocks \NactFB{} of benign flows against the $\beta=0.001$ budget (Table~\ref{tab:action}).
+
+\input{../tables/tab_efficiency.tex}
+\textbf{Efficiency.} \sn{} adds the density branch to XGBoost. Single-flow latency rises from \NeffXmed{} to \NeffSmed{}\,ms (median, 2 CPU cores, Python), mostly from the per-call overhead of the quantile transform. Batch throughput is \NeffSthr{}k flows/s with \NeffSmb{}\,MB of parameters (Table~\ref{tab:eff}). Both meet a software-IPS budget on commodity CPUs, but the density branch costs an order of magnitude in single-flow latency. A vectorised or compiled transform would remove most of it. No GPU is needed.
+
+\section{Limitations, Error Analysis and Ethics}\label{sec:limits}
+\textbf{Single dataset.} All results use the original CIC-IDS2017 release, which has documented label errors~\cite{engelen2021troubleshooting,lanvin2022errors}. They must be replicated on the corrected release~\cite{liu2022error}, on CSE-CIC-IDS2018, and on a newer benchmark (CICIoT2023~\cite{neto2023ciciot} or MAWIFlow~\cite{schraven2025mawiflow}) before the gain can be called general.
+\textbf{Small families.} Web (about 640 test flows) and Bot (about 580) are small, and Infiltration/Heartbleed are excluded from hold-out. Per-family numbers for them carry wide uncertainty.
+\textbf{Failure cases.} Unseen PortScan and Bot are essentially missed (\S\ref{sec:results}). The density branch adds false alerts on unusual but legitimate traffic, which the two-level policy routes to ALERT rather than BLOCK. Under benign drift it loses its advantage over supervised-only detection unless gated (\S\ref{sec:drift}). No \sn{} variant is significantly better than the stable LightGBM on average. The gate threshold $\kappa=2$ was fixed a priori and not tuned; its sensitivity is untested.
+\textbf{Assumptions.} Proposition~\ref{prop:far} is marginal over $\mathcal{C}_B$ and assumes exchangeability. It gives no guarantee against an adaptive adversary who shapes benign-looking traffic.
+\textbf{Ethics and broader impact.} The work uses a public, synthetic dataset with no personal data. An automated blocker can deny service to legitimate users; the explicit false-block budget and the ALERT tier for density-only evidence are meant to limit that harm. Findings that an IPS is blind to some unseen families could help attackers, but they repeat what has already been published~\cite{zaro2026robustness,hadi2026cofids}, and defenders gain more from knowing them.
+
+\section{Conclusion}
+Random-split results on CIC-IDS2017 say little about how an intrusion prevention system behaves in deployment. At a fixed false-alarm budget, a benign-density branch fused through conformal recalibration significantly improves zero-day detection for supervised models that generalise poorly, but not for a well-regularised LightGBM. A two-level conformal policy bounds wrongful blocking separately from alerting. These guarantees and gains assume stationary benign traffic. Under day-level drift, rolling recalibration restores the false-alarm bound, and a simple drift gate keeps the density branch only while it remains calibrated. Host-level features for scan and botnet traffic and label-free recalibration are the clearest next steps.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\appendix
+\begin{table}[h]
+\centering\caption{Hyperparameters and environment (all seeds identical except the seed).}\label{tab:hparams}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+Component & Setting \\
+\midrule
+Split & stratified 70/30; seeds 0--4 \\
+Training subsample & 300k benign + $\le$50k per attack class \\
+Calibration & 100k held-out training benign; $|\mathcal{C}_A|=|\mathcal{C}_B|=50$k \\
+Budgets & $\alpha=0.01$ (alert), $\beta=0.001$ (block) \\
+XGBoost & 200 trees, depth 8, lr 0.1, hist \\
+LightGBM & 300 trees, 63 leaves, lr 0.05, class-balanced, min.\ leaf Hessian $10^{-2}$ \\
+Random forest & 100 trees, balanced\_subsample \\
+MLP & (128, 64), Adam, early stopping, 30 epochs max, 200k samples \\
+Logistic regression & L2, balanced, 300 iterations, 200k samples \\
+$k$-means & mini-batch, $K=1024$, batch 8192, quantile map (200 quantiles) \\
+Isolation Forest & 200 trees, 4096 samples, z-scored log features \\
+Drift gate & $\kappa=2$ (fixed a priori), chunk 10k flows \\
+Zero-day test & all held-out family test flows + 300k test benign \\
+Temporal & train Mon--Thu, test Fri (300k benign + all attacks) \\
+Hardware & 2 vCPU, 8\,GB RAM, no GPU \\
+Software & Python 3.13, scikit-learn 1.9.1, XGBoost, LightGBM, pandas 3.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ---- Camera-ready only (remove for double-blind): authors, affiliation, acknowledgement, code URL ----
+\end{document}

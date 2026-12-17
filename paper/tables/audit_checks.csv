@@ -1,0 +1,13 @@
+check,status,detail
+"Exact (features, label) duplicates after cleaning",PASS,0
+"Same features, different labels",FOUND,"718 vectors / 1,436 flows (PortScan, DoS Hulk vs.\ benign)"
+Train / test / calibration disjoint; held-out family absent from training,PASS,"5 seeds $\times$ 6 families, asserted in code"
+Temporal split: Friday attack types unseen Mon--Thu,PASS,"Bot, PortScan, DDoS"
+Every zero-day detector has 5 seeds $\times$ 6 families,PASS,30 runs each
+Random score reaches DR $\approx\alpha$,PASS,0.010 (zero-day mean)
+Conformal FAR consistent with $\alpha$,PASS,"\textsc{ShieldNet} mean 0.0099, worst run 0.0107"
+"Refit determinism (XGBoost, seed 0, DDoS held out)",PASS,identical DR to $10^{-9}$
+"Cross-run reproducibility (same seeds, separate scripts)",PASS,max $|\Delta$DR$|$ = 0.0e+00
+Closed-world result of the original project reproduced,PASS,XGBoost binary macro-F1 0.9982 (reported 0.998)
+LightGBM training stable,FIXED,15-class macro-F1 0.10 $\to$ 0.897
+Drift gate never fires under exchangeable traffic,PASS,max $D$ = 0.0108 $\le 2\alpha$

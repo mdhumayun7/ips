@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Mean held-out-family detection rate at a 1\% false-alarm budget: published 2026 results vs.\ this work. \emph{Not a head-to-head comparison}: dataset version, sampling, held-out families and seeds differ, and e.g.\ unseen DDoS is detected perfectly by every supervised model on the corrected release but not on the original one. Only rows within one block are comparable.}
+\label{tab:literature}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Method & Mean DR $\uparrow$ & Source \\
+\midrule
+\multicolumn{3}{l}{\textit{Zaro 2026: Corrected CIC-IDS2017 (Liu et al.); 6 fam.; 5 seeds; 1\% FPR}} \\
+\quad RF & 0.762 & reported \\
+\quad XGBoost & 0.402 & reported \\
+\quad 1D-CNN & 0.258 & reported \\
+\quad FT-Transformer & 0.228 & reported \\
+\quad Isolation Forest & 0.105 & reported \\
+\quad Autoencoder & 0.046 & reported \\
+\multicolumn{3}{l}{\textit{Hadi 2026 (CoFIDS): Original MLCVE, 570k sampled; 7 fam.\ (incl.\ Infiltration); 3 seeds; $\alpha{=}0.01$}} \\
+\quad XGB-$\alpha$ & 0.393 & reported \\
+\quad AE-$\alpha$ & 0.331 & reported \\
+\quad CoFIDS-XGB & 0.486 & reported \\
+\midrule
+\multicolumn{3}{l}{\textit{This work: original MLCVE, 2.50M flows; 6 fam.; 5 seeds; $\alpha{=}0.01$}} \\
+\quad RandomForest & 0.489 $\pm$ 0.015 & measured \\
+\quad XGBoost & 0.497 $\pm$ 0.017 & measured \\
+\quad LightGBM & 0.555 $\pm$ 0.018 & measured \\
+\quad $k$-means density & 0.361 $\pm$ 0.003 & measured \\
+\quad \textsc{ShieldNet} & 0.541 $\pm$ 0.027 & measured \\
+\quad \textsc{ShieldNet}-LGB & \textbf{0.562 $\pm$ 0.020} & measured \\
+\quad \textsc{ShieldNet}-RF & 0.557 $\pm$ 0.018 & measured \\
+\bottomrule
+\end{tabular}}
+\end{table}

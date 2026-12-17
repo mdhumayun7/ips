@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Branch attribution of \textsc{ShieldNet} alarms in the zero-day protocol: share of true detections (TP) and false alarms (FP) whose fused statistic was set by the density branch ($-\log p_2 > -\log p_1$), mean over seeds.}
+\label{tab:attr}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Held-out family & Density share of TP & Density share of FP & DR $\uparrow$ \\
+\midrule
+DoS & 0.19 & 0.51 & 0.961 \\
+DDoS & 0.26 & 0.50 & 0.855 \\
+PortScan & 0.12 & 0.50 & 0.061 \\
+Brute force & 0.66 & 0.51 & 0.415 \\
+Web & 0.00 & 0.51 & 0.950 \\
+Bot & 1.00 & 0.51 & 0.004 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,62 @@
+[
+ {
+  "check": "A1 label conflicts (same features, different label)",
+  "status": "INFO",
+  "detail": "718 feature vectors, 1436 flows; labels involved: {'BENIGN': 718, 'PortScan': 564, 'DoS Hulk': 149, 'DDoS': 3, 'DoS slowloris': 2}"
+ },
+ {
+  "check": "A2 exact duplicates after cleaning",
+  "status": "PASS",
+  "detail": "0 duplicate (features,label) rows"
+ },
+ {
+  "check": "A3 train/test/calibration disjoint; held-out family absent from training; calibration all benign",
+  "status": "PASS",
+  "detail": "5 seeds x 6 families"
+ },
+ {
+  "check": "A4 temporal protocol: Friday attacks unseen before Friday",
+  "status": "PASS",
+  "detail": "Friday attack labels ['Bot', 'DDoS', 'PortScan']; overlap []"
+ },
+ {
+  "check": "A5 every zero-day detector has 5 seeds x 6 families",
+  "status": "PASS",
+  "detail": "{'IsoForest': 30, 'KM-1024': 30, 'KM-1024-noport': 30, 'KM-1024-zscore': 30, 'KM-2048': 30, 'KM-256': 30, 'LightGBM': 30, 'ShieldNet': 30, 'ShieldNet-IF': 30, 'ShieldNet-K2048': 30, 'ShieldNet-K256': 30, 'ShieldNet-bonf': 30, 'ShieldNet-noport': 30, 'ShieldNet-zscore': 30, 'XGB+LGB': 30, 'XGBoost': 30, 'XGBoost-noport': 30}"
+ },
+ {
+  "check": "A6 ShieldNet realised FAR consistent with alpha=0.01 (30 runs)",
+  "status": "PASS",
+  "detail": "mean 0.00993, max 0.01067, max z=3.69, share above 0.01: 0.50"
+ },
+ {
+  "check": "A7 plain-quantile thresholds (single detectors) slightly anti-conservative",
+  "status": "INFO",
+  "detail": "XGBoost mean FAR 0.01009; fixed in run4 by conformal (n+1) quantile"
+ },
+ {
+  "check": "A8 determinism (refit XGBoost, seed 0, DDoS held out)",
+  "status": "PASS",
+  "detail": "refit 0.639152 vs logged 0.639152"
+ },
+ {
+  "check": "A9 random detector gets DR ~ alpha",
+  "status": "PASS",
+  "detail": "0.0100"
+ },
+ {
+  "check": "A10 closed-world XGBoost macro-F1 reproduces original report (0.998)",
+  "status": "PASS",
+  "detail": "0.9982 +- 0.0000"
+ },
+ {
+  "check": "A11 multiclass macro-F1 vs original (0.881 ensemble, single seed)",
+  "status": "INFO",
+  "detail": "{'LightGBM': 0.1009, 'LogReg': 0.5546, 'MLP': 0.7676, 'RandomForest': 0.8801, 'XGBoost': 0.9091}"
+ },
+ {
+  "check": "A12 held-out family test sizes (seed 0)",
+  "status": "INFO",
+  "detail": "{'BENIGN': 621676, 'DoS': 58120, 'DDoS': 38404, 'PortScan': 27208, 'BruteForce': 2745, 'Web': 643, 'Bot': 584, 'Other': 14}"
+ }
+]

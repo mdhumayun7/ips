@@ -19,6 +19,19 @@
 
 ---
 
+## Research paper (v2, December 2026)
+
+The [`paper/`](paper/) folder contains a conference-style manuscript built on this project, *"Outside the Random Split: False-Alarm-Controlled Intrusion Prevention for Unseen Attack Families and Drifting Traffic"*. It re-evaluates the detector under zero-day (leave-one-attack-family-out) and day-level temporal protocols with 5 seeds, adds a benign-density branch with conformal BLOCK/ALERT guarantees and a drift gate, and includes a scripted 12-point audit.
+
+- Manuscript: [`paper/manuscript/main.pdf`](paper/manuscript/main.pdf) (LaTeX source alongside)
+- Technical report: [`paper/report/technical_report.md`](paper/report/technical_report.md)
+- Figures, tables, raw per-seed results and every script: [`paper/figures`](paper/figures), [`paper/tables`](paper/tables), [`paper/code`](paper/code)
+- Everything in one archive: [`paper/release/ShieldNet_paper_package_v2.zip`](paper/release/ShieldNet_paper_package_v2.zip)
+
+The headline numbers in the Results section below are closed-world (random split). The paper shows why they do not carry over to unseen attack families.
+
+---
+
 ## The problem in three sentences
 
 A signature-based intrusion prevention system can only detect attacks somebody has already written a rule for, and encryption is steadily removing the payload those rules inspect. Machine learning on flow metadata gets around both limitations — but an **inline** prevention device executes its own predictions, so every model error becomes an operational event: a false positive does not raise an alert for a human to dismiss, it **drops a legitimate connection**.

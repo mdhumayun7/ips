@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Closed-world results (random stratified 70/30 split), mean $\pm$ std over 5 seeds; all metrics $\uparrow$. Tree ensembles are saturated and within noise of each other. Bold: best, underline: second.}
+\label{tab:R}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Macro-F1 $\uparrow$ & AUROC $\uparrow$ & AUPRC $\uparrow$ & DR@1\%FAR $\uparrow$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Binary (benign vs.\ attack)}} \\
+LogReg & 0.9597 $\pm$ 0.0009 & 0.9955 $\pm$ 0.0001 & 0.9726 $\pm$ 0.0012 & 0.9250 $\pm$ 0.0017 \\
+MLP & 0.9958 $\pm$ 0.0002 & 0.9999 $\pm$ 0.0000 & 0.9996 $\pm$ 0.0001 & 0.9994 $\pm$ 0.0004 \\
+Random forest & 0.9978 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0000 & 0.9977 $\pm$ 0.0001 & 0.9999 $\pm$ 0.0000 \\
+LightGBM & \textbf{0.9982 $\pm$ 0.0001} & \textbf{1.0000 $\pm$ 0.0000} & \textbf{0.9999 $\pm$ 0.0000} & \textbf{1.0000 $\pm$ 0.0000} \\
+XGBoost & \underline{0.9982 $\pm$ 0.0000} & \underline{1.0000 $\pm$ 0.0000} & \underline{0.9999 $\pm$ 0.0000} & \underline{1.0000 $\pm$ 0.0000} \\
+\textsc{ShieldNet} & 0.9857 $\pm$ 0.0009 & 0.9999 $\pm$ 0.0000 & 0.9998 $\pm$ 0.0000 & 1.0000 $\pm$ 0.0000 \\
+\midrule
+\multicolumn{5}{l}{\textit{15-class}} \\
+LogReg & 0.5546 $\pm$ 0.0049 & 0.9982 $\pm$ 0.0001 & 0.9901 $\pm$ 0.0005 & 0.9743 $\pm$ 0.0058 \\
+MLP & 0.7676 $\pm$ 0.0369 & 0.9999 $\pm$ 0.0000 & 0.9996 $\pm$ 0.0000 & 0.9995 $\pm$ 0.0003 \\
+Random forest & 0.8801 $\pm$ 0.0149 & 0.9997 $\pm$ 0.0000 & 0.9977 $\pm$ 0.0001 & 0.9999 $\pm$ 0.0000 \\
+LightGBM & \underline{0.8971 $\pm$ 0.0106} & \underline{1.0000 $\pm$ 0.0000} & \underline{0.9998 $\pm$ 0.0000} & \underline{1.0000 $\pm$ 0.0000} \\
+XGBoost & \textbf{0.9091 $\pm$ 0.0110} & \textbf{1.0000 $\pm$ 0.0000} & \textbf{0.9999 $\pm$ 0.0000} & \textbf{1.0000 $\pm$ 0.0000} \\
+\bottomrule
+\end{tabular}}
+\end{table}

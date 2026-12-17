@@ -1,0 +1,10 @@
+source,method,setting,mean_heldout_DR
+Zaro 2026 [arXiv:2611.00713],RF,Corrected CIC-IDS2017 (Liu et al.); 6 fam.; 5 seeds; 1\% FPR,0.762
+Zaro 2026,XGBoost,same,0.402
+Zaro 2026,1D-CNN,same,0.258
+Zaro 2026,FT-Transformer,same,0.228
+Zaro 2026,Isolation Forest,same,0.105
+Zaro 2026,Autoencoder,same,0.046
+Hadi 2026 (CoFIDS) [JAIC 10(6)],XGB-$\alpha$,"Original MLCVE, 570k sampled; 7 fam.\ (incl.\ Infiltration); 3 seeds; $\alpha{=}0.01$",0.393
+Hadi 2026 (CoFIDS),AE-$\alpha$,same,0.331
+Hadi 2026 (CoFIDS),CoFIDS-XGB,same,0.486

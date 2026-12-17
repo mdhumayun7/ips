@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Ablation under the zero-day protocol (mean held-out-family DR at $\alpha{=}0.01$, mean $\pm$ std over 5 seeds; $p$: paired $t$-test vs.\ full model, uncorrected).}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Variant & Mean DR $\uparrow$ & $\Delta$ & $p$ & FAR $\downarrow$ \\
+\midrule
+Full model (XGB + $k$-means, $K{=}1024$, quantile space, recalibrated max-$p$) & 0.541 $\pm$ 0.027 &  &  & 0.0099 \\
+\quad $-$ density branch (supervised only) & 0.497 $\pm$ 0.017 & -0.044 & 0.008 & 0.0101 \\
+\quad $-$ supervised branch (density only) & 0.361 $\pm$ 0.003 & -0.180 & 0.00013 & 0.0099 \\
+\quad recalibration $\to$ Bonferroni min-$p$ & 0.537 $\pm$ 0.033 & -0.004 & 0.38 & 0.0099 \\
+\quad quantile space $\to$ z-scored log space & 0.489 $\pm$ 0.014 & -0.052 & 0.021 & 0.0099 \\
+\quad $K{=}1024 \to 256$ & 0.471 $\pm$ 0.025 & -0.070 & 0.00016 & 0.0099 \\
+\quad $K{=}1024 \to 2048$ (sensitivity only) & 0.557 $\pm$ 0.045 & +0.016 & 0.15 & 0.0098 \\
+\quad density $\to$ Isolation Forest & 0.456 $\pm$ 0.026 & -0.085 & 0.00059 & 0.0100 \\
+\quad $-$ Destination Port feature & 0.518 $\pm$ 0.023 & -0.023 & 0.22 & 0.0101 \\
+\bottomrule
+\end{tabular}}
+\end{table}

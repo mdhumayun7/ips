@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Two-level prevention policy (BLOCK at $\beta{=}0.001$, ALERT at $\alpha{=}0.01$) on the closed-world test set, mean $\pm$ std over 5 seeds.}
+\label{tab:action}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Quantity & Value \\
+\midrule
+Benign flows blocked ($\downarrow$, budget 0.001) & 0.00051 $\pm$ 0.00006 \\
+Benign flows alerted only ($\downarrow$) & 0.00936 $\pm$ 0.00056 \\
+Attack flows blocked ($\uparrow$) & 0.99387 $\pm$ 0.00319 \\
+Attack flows alerted only & 0.00609 $\pm$ 0.00319 \\
+Attack flows allowed ($\downarrow$) & 0.00004 $\pm$ 0.00002 \\
+\bottomrule
+\end{tabular}}
+\end{table}
