@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Zero-day protocol (leave-one-family-out): detection rate of the held-out family at a 1\% benign false-alarm budget, mean over 5 seeds; all thresholds are conformal quantiles of benign calibration scores. FAR: realised benign false-alarm rate averaged over families (target 0.01; binomial s.e.\ $\approx$0.0005 including calibration). Bold: best, underline: second.}
+\label{tab:lofo}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Detector & DoS $\uparrow$ & DDoS $\uparrow$ & PortScan $\uparrow$ & BruteF. $\uparrow$ & Web $\uparrow$ & Bot $\uparrow$ & Mean $\uparrow$ & FAR $\downarrow$ \\
+\midrule
+Random score & 0.010 & 0.010 & 0.010 & 0.010 & 0.011 & 0.011 & 0.010 & 0.0100 \\
+Isolation Forest$^\dagger$ & 0.063 & 0.060 & 0.003 & 0.000 & 0.000 & 0.010 & 0.022 & 0.0103 \\
+$k$-means density & 0.800 & \textbf{0.867} & 0.029 & 0.451 & 0.000 & \textbf{0.021} & 0.361 & 0.0099 \\
+Random forest & 0.947 & 0.724 & 0.032 & 0.259 & 0.959 & \underline{0.014} & 0.489 & 0.0089 \\
+XGBoost & \textbf{0.965} & 0.646 & 0.156 & 0.241 & \underline{0.965} & 0.007 & 0.497 & 0.0101 \\
+LightGBM & 0.944 & 0.672 & \textbf{0.290} & 0.442 & \textbf{0.969} & 0.012 & 0.555 & 0.0101 \\
+XGB+LGB & \underline{0.963} & 0.652 & \underline{0.250} & 0.346 & 0.963 & 0.005 & 0.530 & 0.0100 \\
+\midrule
+\textsc{ShieldNet} & 0.961 & 0.855 & 0.061 & 0.415 & 0.950 & 0.004 & 0.541 & 0.0099 \\
+\textsc{\textsc{ShieldNet}}-RF & 0.951 & \underline{0.861} & 0.025 & \textbf{0.547} & 0.945 & 0.011 & \underline{0.557} & 0.0101 \\
+\textsc{\textsc{ShieldNet}}-LGB & 0.947 & 0.856 & 0.102 & \underline{0.504} & 0.961 & 0.005 & \textbf{0.562} & 0.0099 \\
+\textsc{\textsc{ShieldNet}}-3 & 0.957 & 0.855 & 0.096 & 0.407 & 0.961 & 0.003 & 0.547 & 0.0099 \\
+\bottomrule
+\end{tabular}}
+\\[2pt]\parbox{\textwidth}{\footnotesize Paired $t$-tests on per-seed mean DR, Holm-corrected over the six pre-declared comparisons: \textsc{ShieldNet}$-$XGBoost +0.044 [+0.019,+0.069], $p_\mathrm{Holm}{=}0.04$; \textsc{ShieldNet}$-$LightGBM -0.014 [-0.048,+0.020], $p_\mathrm{Holm}{=}0.94$; \textsc{ShieldNet}$-$Random forest +0.052 [+0.005,+0.098], $p_\mathrm{Holm}{=}0.15$; \textsc{\textsc{ShieldNet}}-LGB$-$LightGBM +0.008 [-0.011,+0.026], $p_\mathrm{Holm}{=}0.94$; \textsc{\textsc{ShieldNet}}-RF$-$Random forest +0.067 [+0.045,+0.090], $p_\mathrm{Holm}{=}0.0071$; \textsc{\textsc{ShieldNet}}-3$-$LightGBM -0.008 [-0.029,+0.012], $p_\mathrm{Holm}{=}0.94$. $^\dagger$From the ablation run (plain-quantile threshold).}
+\end{table*}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Temporal protocol: train Monday--Thursday, test Friday (Bot, PortScan, DDoS all unseen). Static thresholds from Monday--Thursday benign calibration at $\alpha{=}0.01$; mean over 5 seeds. LightGBM here uses the original (pre-fix) configuration.}
+\label{tab:temporal}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Detector & DR (all) $\uparrow$ & Bot $\uparrow$ & PortScan $\uparrow$ & DDoS $\uparrow$ & FAR $\downarrow$ \\
+\midrule
+Isolation Forest & 0.069 & \textbf{0.015} & 0.003 & 0.116 & 0.079 \\
+$k$-means density & 0.514 & \underline{0.011} & \textbf{0.036} & 0.860 & 0.090 \\
+LightGBM & \underline{0.571} & 0.006 & \underline{0.033} & \underline{0.960} & \underline{0.040} \\
+XGBoost & \textbf{0.577} & 0.001 & 0.026 & \textbf{0.977} & \textbf{0.018} \\
+\textsc{ShieldNet} & 0.558 & 0.002 & 0.029 & 0.941 & 0.075 \\
+\bottomrule
+\end{tabular}}
+\end{table}

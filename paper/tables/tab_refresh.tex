@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\caption{Calibration refresh and drift gating under the temporal protocol (train Mon--Thu, test Fri; models frozen). One-shot: thresholds re-estimated once on the first $W$ benign Friday flows. Rolling: each 10k-flow chunk is thresholded on the last $W$ verified benign flows. Gated: same rolling thresholds, but the density branch is switched off for a chunk when its own false-alarm rate on the recent benign window exceeds $2\alpha$. Target FAR 0.01.}
+\label{tab:refresh}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Calibration & FAR $\downarrow$ & DR $\uparrow$ \\
+\midrule
+\multicolumn{3}{l}{\textit{XGBoost}} \\
+\quad Static (Mon--Thu calibration) & 0.0174 $\pm$ 0.0054 & 0.577 $\pm$ 0.015 \\
+\quad One-shot, first 1k Friday benign & 0.0114 $\pm$ 0.0037 & 0.555 $\pm$ 0.034 \\
+\quad One-shot, first 5k Friday benign & 0.0082 $\pm$ 0.0016 & 0.533 $\pm$ 0.037 \\
+\quad One-shot, first 20k Friday benign & 0.0124 $\pm$ 0.0031 & 0.563 $\pm$ 0.021 \\
+\quad Rolling, last 1k benign & 0.0126 $\pm$ 0.0008 & 0.493 $\pm$ 0.049 \\
+\quad Rolling, last 5k benign & 0.0116 $\pm$ 0.0001 & 0.477 $\pm$ 0.042 \\
+\quad Rolling, last 20k benign & 0.0113 $\pm$ 0.0001 & 0.488 $\pm$ 0.037 \\
+\quad Reference: random 5k Friday benign & 0.0097 $\pm$ 0.0017 & 0.559 $\pm$ 0.011 \\
+\multicolumn{3}{l}{\textit{\textsc{ShieldNet}}} \\
+\quad Static (Mon--Thu calibration) & 0.0752 $\pm$ 0.0009 & 0.558 $\pm$ 0.016 \\
+\quad One-shot, first 1k Friday benign & 0.0384 $\pm$ 0.0106 & 0.445 $\pm$ 0.076 \\
+\quad One-shot, first 5k Friday benign & 0.0492 $\pm$ 0.0056 & 0.482 $\pm$ 0.070 \\
+\quad One-shot, first 20k Friday benign & 0.0721 $\pm$ 0.0020 & 0.548 $\pm$ 0.020 \\
+\quad Rolling, last 1k benign & 0.0106 $\pm$ 0.0006 & 0.133 $\pm$ 0.136 \\
+\quad Rolling, last 5k benign & 0.0122 $\pm$ 0.0006 & 0.139 $\pm$ 0.136 \\
+\quad Rolling, last 20k benign & 0.0132 $\pm$ 0.0004 & 0.157 $\pm$ 0.128 \\
+\quad Reference: random 5k Friday benign & 0.0100 $\pm$ 0.0010 & 0.369 $\pm$ 0.016 \\
+\multicolumn{3}{l}{\textit{\textsc{ShieldNet}-gated (density branch disabled when its drift statistic $D>2\alpha$)}} \\
+\quad Rolling, last 1k benign (gate open 56\%) & 0.0118 $\pm$ 0.0003 & 0.494 $\pm$ 0.049 \\
+\quad Rolling, last 5k benign (gate open 60\%) & 0.0116 $\pm$ 0.0003 & 0.477 $\pm$ 0.041 \\
+\quad Rolling, last 20k benign (gate open 61\%) & 0.0119 $\pm$ 0.0002 & 0.487 $\pm$ 0.038 \\
+\bottomrule
+\end{tabular}}
+\end{table}

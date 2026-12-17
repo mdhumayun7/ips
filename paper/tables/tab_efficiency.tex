@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Inference cost on 2 CPU cores (no GPU), seed 0. Single-flow latency in ms, batch throughput in thousand flows/s, serialized size in MB.}
+\label{tab:eff}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Component & Median $\downarrow$ & p99 $\downarrow$ & Throughput $\uparrow$ & Size $\downarrow$ \\
+\midrule
+XGBoost & 0.205 & 0.998 & 290 & 0.75 \\
+$k$-means ($K{=}1024$) & 2.147 & 3.630 & 38 & 1.60 \\
+\textsc{ShieldNet} & 3.334 & 5.597 & 41 & 2.35 \\
+\bottomrule
+\end{tabular}}
+\end{table}
